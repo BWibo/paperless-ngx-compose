@@ -44,7 +44,9 @@ The header comment block in `docker-compose.yml` is from upstream and partly sta
 
 ## Backups (`backup/`)
 
-`paperless_backup_restic.sh` runs `document_exporter` inside the `paperless-webserver-1` container (depends on `COMPOSE_PROJECT_NAME=paperless`), then snapshots the paths in `include.txt` to a local and an Azure restic repo and applies the forget policy. `paperless_backup_restic_prune.sh` prunes and checks both repos. All config comes from `PAPERLESS_*` env vars (see `backup/README.md`); note the backup script reads `PAPERLESS_LOGFILE` while the prune script reads `PAPERLESS_BACKUP_LOGFILE`. The cron `logger -t` tags are matched by alert rules in a separate monitoring repo — keep them in sync.
+`paperless_backup_restic.sh` runs `document_exporter` inside the `paperless-webserver-1` container (depends on `COMPOSE_PROJECT_NAME=paperless`), then snapshots the paths in `include.txt` to a local and an Azure restic repo and applies the forget policy to the local one. `paperless_backup_restic_prune.sh` prunes and checks the local repo. All config comes from `PAPERLESS_*` vars in `~/.config/restic-backup/paperless.env` (mode 600, loaded by `paperless_backup_load_env.sh`; see `backup/README.md`); note the backup script reads `PAPERLESS_LOGFILE` while the prune script reads `PAPERLESS_BACKUP_LOGFILE`. The cron `logger -t` tags are matched by alert rules in a separate monitoring repo — keep them in sync.
+
+The Azure repo is append-only for the host, so that a compromised host cannot destroy it: the host authenticates as a service principal with the custom role in `backup/azure/restic-append-only-role.json`, whose role assignment condition limits `delete` to `<repo-path>/locks/*`, and blob versioning keeps overwritten data. Never add `forget`, `prune` or any other deleting step for Azure to the host-side scripts, and never go back to an account key. Deleting runs only from a workstation via `paperless_backup_restic_admin_azure.sh` (`az login`), which first aborts on overwritten blobs. The runbook lives in the nextcloud-compose repo's `backup/README.md`, linked from `backup/README.md` here.
 
 ## Deployment
 
