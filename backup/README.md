@@ -107,3 +107,21 @@ The workstation that does the admin run needs the same file with only
 `PAPERLESS_RESTIC_ARGS`. No secret belongs there. The admin run passes
 `PAPERLESS_RESTIC_ARGS` to `forget` as the backup host does, so an option such as
 `--group-by host` (one retention series across path changes) must be the same on both.
+
+### Using restic by hand
+
+Source one of the export files, then call `restic` as usual:
+
+```bash
+. ./paperless_export_env_azure.sh   # or paperless_export_env_local.sh on the backup host
+restic snapshots
+```
+
+`paperless_export_env_azure.sh` reads the settings file and prints who restic authenticates as:
+
+- with `PAPERLESS_AZURE_CLIENT_SECRET` in the file (backup host): the append-only service
+  principal. Listing, restoring and backing up work, `forget` and `prune` do not;
+- without it (workstation): you, through `az login`, with full rights. restic asks for the
+  repository password, unless `RESTIC_PASSWORD_FILE` or `RESTIC_PASSWORD_COMMAND` is set.
+  For `forget` and `prune` prefer the [monthly admin run](#monthly-admin-run-azure): it checks for
+  tampering first and purges the blob versions that `prune` leaves behind.
