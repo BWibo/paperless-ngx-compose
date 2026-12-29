@@ -102,5 +102,8 @@ PAPERLESS_AZURE_CLIENT_SECRET="changeMe"
 ```
 
 The workstation that does the admin run needs the same file with only
-`PAPERLESS_AZURE_ACCOUNT_NAME`, `PAPERLESS_RESTIC_REPO_AZURE` and
-`PAPERLESS_RESTIC_FORGET_POLICY`. No secret belongs there.
+`PAPERLESS_AZURE_ACCOUNT_NAME`, `PAPERLESS_RESTIC_REPO_AZURE`,
+`PAPERLESS_RESTIC_FORGET_POLICY` and, if the backup host sets it,
+`PAPERLESS_RESTIC_ARGS`. No secret belongs there. The admin run passes
+`PAPERLESS_RESTIC_ARGS` to `forget` as the backup host does, so an option such as
+`--group-by host` (one retention series across path changes) must be the same on both.
